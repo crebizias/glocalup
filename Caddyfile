@@ -1,0 +1,28 @@
+{
+    auto_https off
+}
+
+:{$PORT:10000} {
+
+    @happyin path /둔산여고4거리/해피인/*
+
+    handle @happyin {
+        reverse_proxy https://realestate-4ija.onrender.com {
+            header_up Host realestate-4ija.onrender.com
+        }
+    }
+
+    handle /static/* {
+        reverse_proxy https://realestate-4ija.onrender.com {
+            header_up Host realestate-4ija.onrender.com
+        }
+    }
+
+    handle / {
+        respond "Glocalup" 200
+    }
+
+    handle {
+        respond "Not Found" 404
+    }
+}
