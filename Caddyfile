@@ -19,7 +19,8 @@
     }
 
     handle / {
-        respond "Glocalup" 200
+        root * /srv/glocal
+        file_server
     }
 
     handle {
