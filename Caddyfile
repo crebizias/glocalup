@@ -12,6 +12,14 @@
         }
     }
 
+    @church path /산정교회 /산정교회/*
+
+    handle @church {
+        reverse_proxy https://church-network.onrender.com {
+            header_up Host church-network.onrender.com
+        }
+    }
+
     handle /static/* {
         reverse_proxy https://realestate-4ija.onrender.com {
             header_up Host realestate-4ija.onrender.com
