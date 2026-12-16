@@ -4,7 +4,7 @@
 
 :{$PORT:10000} {
 
-    @happyin path /둔산여고4거리/해피인/*
+    @happyin path /둔산여고4거리/행복한/*
 
     handle @happyin {
         reverse_proxy https://realestate-4ija.onrender.com {
