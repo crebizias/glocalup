@@ -185,7 +185,7 @@
         "기타"
     ];
 
-    const businesses = [
+    let businesses = [
         {
             id: "happyin",
             name: "행복한 공인중개사무소",
@@ -204,14 +204,50 @@
         }
     ];
 
+    // One data source per industry. Existing church and realtor entries are retained until
+    // their own public feeds are installed. No private administrator data is requested.
+    const networkSources = [
+        {category: "병원", endpoint: "/udn/network/hospitals/", origin: "https://hospital-595f.onrender.com"}
+    ];
+    const feedStatus = Object.fromEntries(networkSources.map(source => [source.category, "loading"]));
+    let selectedNetwork = null;
+
+    function locationKey(value) {
+        return String(value).normalize("NFKC").replace(/\s+/g, "");
+    }
+
+    async function refreshNetwork(source) {
+        try {
+            const response = await fetch(source.endpoint, {cache: "no-store"});
+            if (!response.ok) throw new Error("Directory unavailable");
+            const payload = await response.json();
+            if (!Array.isArray(payload.businesses)) throw new Error("Invalid directory");
+            const records = payload.businesses.map(item => {
+                if (item.category !== source.category || typeof item.name !== "string" ||
+                    !Array.isArray(item.wide) || !Array.isArray(item.local) ||
+                    typeof item.url !== "string" || !item.url.startsWith("/") || item.url.startsWith("//")) {
+                    throw new Error("Invalid directory entry");
+                }
+                const address = new URL(item.url, source.origin);
+                if (address.origin !== source.origin) throw new Error("Invalid destination");
+                return {...item, url: address.href};
+            });
+            businesses = businesses.filter(item => item.category !== source.category).concat(records);
+            feedStatus[source.category] = "loaded";
+        } catch (error) {
+            feedStatus[source.category] = "error";
+        }
+        renderLocations("wide", "wide-locations");
+        renderLocations("local", "local-locations");
+        if (selectedNetwork) showCategories(selectedNetwork.type, selectedNetwork.location, false);
+    }
+
     function renderLocations(type, containerId) {
         const container = document.getElementById(containerId);
 
-        const locations = [
-            ...new Set(
-                businesses.flatMap(business => business[type])
-            )
-        ];
+        const locations = [...new Map(
+            businesses.flatMap(business => business[type]).map(location => [locationKey(location), location])
+        ).values()];
 
         container.replaceChildren();
 
@@ -238,7 +274,8 @@
         });
     }
 
-    function showCategories(type, location) {
+    function showCategories(type, location, scroll = true) {
+        selectedNetwork = {type, location};
         const panel = document.getElementById("category-panel");
         const list = document.getElementById("category-list");
 
@@ -257,14 +294,18 @@
 
             const matched = businesses.filter(business =>
                 business.category === category &&
-                business[type].includes(location)
+                business[type].some(place => locationKey(place) === locationKey(location))
             );
 
             if (matched.length === 0) {
                 const message = document.createElement("div");
 
                 message.className = "empty-message";
-                message.textContent = "등록된 홈페이지가 없습니다.";
+                message.textContent = feedStatus[category] === "loading"
+                    ? "목록을 확인하고 있습니다."
+                    : feedStatus[category] === "error"
+                        ? "목록 연결이 지연되고 있습니다. 잠시 후 다시 접속하세요."
+                        : "등록된 홈페이지가 없습니다.";
 
                 list.appendChild(message);
                 return;
@@ -283,7 +324,7 @@
 
         panel.hidden = false;
 
-        panel.scrollIntoView({
+        if (scroll) panel.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
@@ -291,6 +332,7 @@
 
     renderLocations("wide", "wide-locations");
     renderLocations("local", "local-locations");
+    networkSources.forEach(refreshNetwork);
 </script>
 
 </body>

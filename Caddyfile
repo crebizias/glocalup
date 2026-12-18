@@ -34,6 +34,12 @@
         }
     }
 
+    handle /udn/network/hospitals/ {
+        reverse_proxy https://hospital-595f.onrender.com {
+            header_up Host hospital-595f.onrender.com
+        }
+    }
+
     @network path /network /network/
 
     handle @network {
