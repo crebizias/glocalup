@@ -207,7 +207,9 @@
     // One data source per industry. Existing church and realtor entries are retained until
     // their own public feeds are installed. No private administrator data is requested.
     const networkSources = [
-        {category: "병원", endpoint: "/udn/network/hospitals/", origin: "https://hospital-595f.onrender.com"}
+        {category: "병원", endpoint: "/udn/network/hospitals/", origin: "https://hospital-595f.onrender.com"},
+        {category: "공인중개", endpoint: "/udn/network/offices/", origin: "https://realestate-4ija.onrender.com"},
+        {category: "교회", endpoint: "/udn/network/churches/", origin: "https://church-network.onrender.com"}
     ];
     const feedStatus = Object.fromEntries(networkSources.map(source => [source.category, "loading"]));
     let selectedNetwork = null;
@@ -230,7 +232,9 @@
                 }
                 const address = new URL(item.url, source.origin);
                 if (address.origin !== source.origin) throw new Error("Invalid destination");
-                return {...item, url: address.href};
+                const legacy = (source.category === "공인중개" && item.url === "/둔산여고4거리/행복한/") ||
+                    (source.category === "교회" && item.url === "/산정교회/");
+                return {...item, url: legacy ? item.url : address.href};
             });
             businesses = businesses.filter(item => item.category !== source.category).concat(records);
             feedStatus[source.category] = "loaded";
