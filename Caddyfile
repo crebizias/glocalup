@@ -4,6 +4,15 @@
 
 :{$PORT:10000} {
 
+    # BEGIN OBJECT HISTORY
+    redir /history /history/ 308
+    handle /history/* {
+        reverse_proxy https://region-network-demo-20261222-m38h.onrender.com {
+            header_up Host region-network-demo-20261222-m38h.onrender.com
+        }
+    }
+    # END OBJECT HISTORY
+
     @happyin path /둔산여고4거리/행복한/*
 
     handle @happyin {
