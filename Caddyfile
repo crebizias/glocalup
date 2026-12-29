@@ -8,7 +8,7 @@
     redir /history /history/ 308
     redir /network /network/ 308
 
-    @regional path /network /network/* /realestate /realestate/* /church /church/* /hospital /hospital/* /insurance /insurance/* /hairshop /hairshop/* /cafe /cafe/* /education /education/* /veterinary /veterinary/* /other /other/* /history /history/* /admin /admin/* /udn/network/* /static/* /media/* /둔산여고4거리/행복한 /둔산여고4거리/행복한/* /산정교회 /산정교회/*
+    @regional path /network /network/* /realestate /realestate/* /church /church/* /hospital /hospital/* /insurance /insurance/* /hairshop /hairshop/* /cafe /cafe/* /education /education/* /veterinary /veterinary/* /other /other/* /history /history/* /admin /admin/* /udn/provision /udn/provision/* /udn/network/* /static/* /media/* /둔산여고4거리/행복한 /둔산여고4거리/행복한/* /산정교회 /산정교회/*
 
     handle @regional {
         reverse_proxy https://region-network-demo-20261222-m38h.onrender.com {
