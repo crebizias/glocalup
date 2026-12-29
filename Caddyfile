@@ -5,28 +5,14 @@
 
 :{$PORT:10000} {
 
-    # BEGIN OBJECT HISTORY
     redir /history /history/ 308
-    handle /history/* {
+    redir /network /network/ 308
+
+    @regional path /network /network/* /realestate /realestate/* /church /church/* /hospital /hospital/* /insurance /insurance/* /hairshop /hairshop/* /cafe /cafe/* /education /education/* /veterinary /veterinary/* /other /other/* /history /history/* /admin /admin/* /udn/network/* /static/* /media/* /둔산여고4거리/행복한 /둔산여고4거리/행복한/* /산정교회 /산정교회/*
+
+    handle @regional {
         reverse_proxy https://region-network-demo-20261222-m38h.onrender.com {
             header_up Host region-network-demo-20261222-m38h.onrender.com
-        }
-    }
-    # END OBJECT HISTORY
-
-    @happyin path /둔산여고4거리/행복한/*
-
-    handle @happyin {
-        reverse_proxy https://realestate-4ija.onrender.com {
-            header_up Host realestate-4ija.onrender.com
-        }
-    }
-
-    @church path /산정교회 /산정교회/*
-
-    handle @church {
-        reverse_proxy https://church-network.onrender.com {
-            header_up Host church-network.onrender.com
         }
     }
 
@@ -36,38 +22,6 @@
         reverse_proxy https://dasi-research.onrender.com {
             header_up Host dasi-research.onrender.com
         }
-    }
-
-    handle /static/* {
-        reverse_proxy https://realestate-4ija.onrender.com {
-            header_up Host realestate-4ija.onrender.com
-        }
-    }
-
-    handle /udn/network/offices/ {
-        reverse_proxy https://realestate-4ija.onrender.com {
-            header_up Host realestate-4ija.onrender.com
-        }
-    }
-
-    handle /udn/network/churches/ {
-        reverse_proxy https://church-network.onrender.com {
-            header_up Host church-network.onrender.com
-        }
-    }
-
-    handle /udn/network/hospitals/ {
-        reverse_proxy https://hospital-595f.onrender.com {
-            header_up Host hospital-595f.onrender.com
-        }
-    }
-
-    @network path /network /network/
-
-    handle @network {
-        root * /srv/glocal
-        rewrite * /network.html
-        file_server
     }
 
     handle / {
